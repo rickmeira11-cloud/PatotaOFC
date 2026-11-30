@@ -6,7 +6,7 @@ import s from "./Login.module.css"
 
 type Patota = { id: number; nome: string }
 type Aba = "entrar" | "cadastrar"
-type Etapa = "dados" | "email_enviado" | "escolher_patota"
+type Etapa = "dados" | "email_enviado" | "escolher_patota" | "esqueci_senha" | "esqueci_enviado"
 
 export default function Login() {
   const navigate = useNavigate()
@@ -30,6 +30,9 @@ export default function Login() {
 
   const [erro, setErro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
+
+  // Campos esqueci minha senha
+  const [emailRecuperacao, setEmailRecuperacao] = useState("")
 
   useEffect(() => {
     supabase.from("patota").select("id, nome").order("nome").then(({ data }) => {
@@ -140,6 +143,18 @@ export default function Login() {
     }
   }
 
+  async function enviarRecuperacao(e: React.FormEvent) {
+    e.preventDefault()
+    setErro(null)
+    setCarregando(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(emailRecuperacao, {
+      redirectTo: window.location.origin + "/redefinir-senha",
+    })
+    setCarregando(false)
+    if (error) { setErro(error.message); return }
+    setEtapa("esqueci_enviado")
+  }
+
   async function entrarGoogle() {
     setErro(null)
     await supabase.auth.signInWithOAuth({
@@ -163,8 +178,8 @@ export default function Login() {
       </div>
 
       <div className={s.card}>
-        {/* Tabs — ocultas quando está no passo pós-confirmação */}
-        {etapa !== "escolher_patota" && (
+        {/* Tabs — ocultas quando está no passo pós-confirmação ou recuperação de senha */}
+        {etapa !== "escolher_patota" && etapa !== "esqueci_senha" && etapa !== "esqueci_enviado" && (
           <div className={s.tabs}>
             <button className={`${s.tab} ${aba === "entrar" ? s.tabAtivo : ""}`} onClick={() => trocarAba("entrar")}>
               Entrar
@@ -176,7 +191,7 @@ export default function Login() {
         )}
 
         {/* ── ENTRAR ── */}
-        {aba === "entrar" && (
+        {aba === "entrar" && etapa === "dados" && (
           <form className={s.form} onSubmit={entrar}>
             <div>
               <label className={s.label}>E-mail</label>
@@ -186,6 +201,13 @@ export default function Login() {
               <label className={s.label}>Senha</label>
               <input className={s.input} type="password" value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••" required autoComplete="current-password" />
             </div>
+            <button
+              type="button"
+              style={{ alignSelf: "flex-end", marginTop: "-0.5rem", background: "none", border: "none", color: "#888", fontSize: "0.8rem", cursor: "pointer", textDecoration: "underline" }}
+              onClick={() => { setEmailRecuperacao(email); setErro(null); setEtapa("esqueci_senha") }}
+            >
+              Esqueci minha senha
+            </button>
             {erro && <div className={s.erro}>{erro}</div>}
             <button className={s.btnPrimary} type="submit" disabled={carregando}>
               {carregando ? "Entrando..." : "Entrar"}
@@ -241,6 +263,50 @@ export default function Login() {
               onClick={() => { setEtapa("dados"); setErro(null) }}
             >
               Trocar e-mail
+            </button>
+          </div>
+        )}
+
+        {/* ── ESQUECI MINHA SENHA ── */}
+        {etapa === "esqueci_senha" && (
+          <form className={s.form} onSubmit={enviarRecuperacao}>
+            <div style={{ textAlign: "center", paddingBottom: "0.25rem" }}>
+              <p style={{ fontWeight: 700, color: "#111", fontSize: "0.95rem" }}>Recuperar senha</p>
+              <p style={{ color: "#666", fontSize: "0.84rem" }}>Informe seu e-mail para receber um link de redefinição.</p>
+            </div>
+            <div>
+              <label className={s.label}>E-mail</label>
+              <input className={s.input} type="email" value={emailRecuperacao} onChange={e => setEmailRecuperacao(e.target.value)} placeholder="voce@email.com" required autoComplete="email" />
+            </div>
+            {erro && <div className={s.erro}>{erro}</div>}
+            <button className={s.btnPrimary} type="submit" disabled={carregando}>
+              {carregando ? "Enviando..." : "Enviar link de recuperação"}
+            </button>
+            <button
+              type="button"
+              style={{ background: "none", border: "none", color: "#888", fontSize: "0.82rem", cursor: "pointer", textDecoration: "underline" }}
+              onClick={() => { setEtapa("dados"); setErro(null) }}
+            >
+              Voltar
+            </button>
+          </form>
+        )}
+
+        {/* ── ESQUECI MINHA SENHA: e-mail enviado ── */}
+        {etapa === "esqueci_enviado" && (
+          <div className={s.form} style={{ textAlign: "center" }}>
+            <div style={{ fontSize: "2.5rem" }}>📬</div>
+            <p style={{ fontWeight: 700, fontSize: "1rem", color: "#111" }}>Verifique seu e-mail</p>
+            <p style={{ color: "#666", fontSize: "0.88rem", lineHeight: 1.6 }}>
+              Se <strong>{emailRecuperacao}</strong> estiver cadastrado, enviamos um link para redefinir sua senha.
+            </p>
+            <p className={s.hint} style={{ marginTop: "0.5rem" }}>Não recebeu? Verifique a pasta de spam.</p>
+            <button
+              type="button"
+              style={{ marginTop: "0.5rem", background: "none", border: "none", color: "#888", fontSize: "0.82rem", cursor: "pointer", textDecoration: "underline" }}
+              onClick={() => { setEtapa("dados"); setErro(null) }}
+            >
+              Voltar para o login
             </button>
           </div>
         )}

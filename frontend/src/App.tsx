@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { Routes, Route, useNavigate } from "react-router-dom"
 import Login from "./pages/Login"
+import RedefinirSenha from "./pages/RedefinirSenha"
 import Aguardando from "./pages/Aguardando"
 import Home from "./pages/Home"
 import Publica from "./pages/Publica"
@@ -63,6 +64,7 @@ export default function App() {
         <Route path="/p/:slug/sorteio" element={<SorteioPublico />} />
         <Route path="/p/:slug/churrasco/:churrasco_id" element={<ChurrascoPublico />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/redefinir-senha" element={<RedefinirSenha />} />
         <Route path="/aguardando" element={<Aguardando />} />
         <Route path="/home" element={<Home />} />
         <Route path="/admin" element={<AdminLayout />}>
