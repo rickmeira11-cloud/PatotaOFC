@@ -26,7 +26,7 @@ type JogadorSorteio = {
 
 type Time = { label: string; jogadores: JogadorSorteio[] }
 
-const MIN_CONFIRMADOS = 12
+const MIN_CONFIRMADOS = 10
 
 function fmtData(iso: string) {
   const [a, m, d] = iso.split("-")
