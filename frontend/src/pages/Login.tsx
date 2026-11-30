@@ -147,6 +147,10 @@ export default function Login() {
     e.preventDefault()
     setErro(null)
     setCarregando(true)
+    // TODO: usar a edge function "recuperar-senha" (e-mail com a marca da PatotaOFC
+    // via Resend) assim que um domínio for verificado em resend.com/domains — hoje
+    // o Resend está em modo sandbox e só entrega pro e-mail do dono da conta.
+    // Até lá, usa o e-mail padrão do Supabase Auth (chega pra qualquer usuário).
     const { error } = await supabase.auth.resetPasswordForEmail(emailRecuperacao, {
       redirectTo: window.location.origin + "/redefinir-senha",
     })
