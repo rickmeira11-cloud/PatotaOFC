@@ -127,6 +127,7 @@ export default function Publica() {
   const [loadingChurr, setLoadingChurr] = useState(false)
   const [valorAdicional, setValorAdicional] = useState(15)
   const [mensAbertas, setMensAbertas] = useState<Record<string, boolean>>({ pago: false, pendente: true, atrasado: true })
+  const [listaAbertas, setListaAbertas] = useState<Record<string, boolean>>({ confirmados: true, ausentes: true, pendentes: true })
   const [minhasMens, setMinhasMens] = useState<MinhaMensalidade[]>([])
   const [minhasPresencas, setMinhasPresencas] = useState<MinhaPresenca[]>([])
   const [minhaEstat, setMinhaEstat] = useState<MinhaEstat | null>(null)
@@ -634,40 +635,61 @@ export default function Publica() {
                 </div>
                 <div className={styles.listaColunas}>
                   <div className={styles.listaGrupo}>
-                    <div className={styles.listaGrupoLabel} style={{ color: "var(--confirm)" }}>
-                      ✅ Confirmados ({confirmados.length})
-                    </div>
-                    {confirmados.length === 0 && <div className={styles.listaVazio}>—</div>}
-                    {confirmados.map(p => (
-                      <div key={p.id} className={styles.listaItem}>
-                        <div className={styles.miniAvatar}>{iniciais(nomePresenca(p))}</div>
-                        <span>{nomePresenca(p)}{p.convidado && <span className={styles.tagConvidado}>conv.</span>}</span>
-                      </div>
-                    ))}
+                    <button
+                      onClick={() => setListaAbertas(prev => ({ ...prev, confirmados: !prev.confirmados }))}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, textAlign: "left" }}
+                    >
+                      <span className={styles.listaGrupoLabel} style={{ color: "var(--confirm)", marginBottom: 0 }}>
+                        ✅ Confirmados ({confirmados.length})
+                      </span>
+                      <span style={{ color: "var(--muted)", fontSize: "0.8rem" }}>{listaAbertas.confirmados ? "▲" : "▼"}</span>
+                    </button>
+                    {listaAbertas.confirmados && (
+                      confirmados.length === 0 ? <div className={styles.listaVazio}>—</div> : confirmados.map(p => (
+                        <div key={p.id} className={styles.listaItem}>
+                          <div className={styles.miniAvatar}>{iniciais(nomePresenca(p))}</div>
+                          <span>{nomePresenca(p)}{p.convidado && <span className={styles.tagConvidado}>conv.</span>}</span>
+                        </div>
+                      ))
+                    )}
                   </div>
                   <div className={styles.listaGrupo}>
-                    <div className={styles.listaGrupoLabel} style={{ color: "var(--absent)" }}>
-                      ❌ Ausentes ({ausentes.length})
-                    </div>
-                    {ausentes.length === 0 && <div className={styles.listaVazio}>—</div>}
-                    {ausentes.map(p => (
-                      <div key={p.id} className={styles.listaItem} style={{ opacity: 0.6 }}>
-                        <div className={styles.miniAvatar}>{iniciais(nomePresenca(p))}</div>
-                        {nomePresenca(p)}
-                      </div>
-                    ))}
+                    <button
+                      onClick={() => setListaAbertas(prev => ({ ...prev, ausentes: !prev.ausentes }))}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, textAlign: "left" }}
+                    >
+                      <span className={styles.listaGrupoLabel} style={{ color: "var(--absent)", marginBottom: 0 }}>
+                        ❌ Ausentes ({ausentes.length})
+                      </span>
+                      <span style={{ color: "var(--muted)", fontSize: "0.8rem" }}>{listaAbertas.ausentes ? "▲" : "▼"}</span>
+                    </button>
+                    {listaAbertas.ausentes && (
+                      ausentes.length === 0 ? <div className={styles.listaVazio}>—</div> : ausentes.map(p => (
+                        <div key={p.id} className={styles.listaItem} style={{ opacity: 0.6 }}>
+                          <div className={styles.miniAvatar}>{iniciais(nomePresenca(p))}</div>
+                          {nomePresenca(p)}
+                        </div>
+                      ))
+                    )}
                   </div>
                   <div className={styles.listaGrupo}>
-                    <div className={styles.listaGrupoLabel} style={{ color: "var(--pending)" }}>
-                      ⏳ Pendentes ({pendentes.length})
-                    </div>
-                    {pendentes.length === 0 && <div className={styles.listaVazio}>—</div>}
-                    {pendentes.map(j => (
-                      <div key={j.id} className={styles.listaItem} style={{ opacity: 0.5 }}>
-                        <div className={styles.miniAvatar}>{iniciais(j.nome)}</div>
-                        {j.nome}
-                      </div>
-                    ))}
+                    <button
+                      onClick={() => setListaAbertas(prev => ({ ...prev, pendentes: !prev.pendentes }))}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, textAlign: "left" }}
+                    >
+                      <span className={styles.listaGrupoLabel} style={{ color: "var(--pending)", marginBottom: 0 }}>
+                        ⏳ Pendentes ({pendentes.length})
+                      </span>
+                      <span style={{ color: "var(--muted)", fontSize: "0.8rem" }}>{listaAbertas.pendentes ? "▲" : "▼"}</span>
+                    </button>
+                    {listaAbertas.pendentes && (
+                      pendentes.length === 0 ? <div className={styles.listaVazio}>—</div> : pendentes.map(j => (
+                        <div key={j.id} className={styles.listaItem} style={{ opacity: 0.5 }}>
+                          <div className={styles.miniAvatar}>{iniciais(j.nome)}</div>
+                          {j.nome}
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
